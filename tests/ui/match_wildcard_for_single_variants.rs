@@ -139,6 +139,24 @@ fn main() {
     }
 }
 
+// #18079: these arms share no path prefix, so the enum path comes from its definition.
+// An enum declared in this function is not reachable through the function's name.
+fn enum_declared_in_function() {
+    enum C {
+        D,
+        E,
+        F,
+    }
+    use C::D as Renamed;
+
+    match C::D {
+        Renamed => {},
+        C::E => {},
+        _ => {},
+        //~^ match_wildcard_for_single_variants
+    }
+}
+
 mod issue9993 {
     enum Foo {
         A(bool),

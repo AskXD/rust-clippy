@@ -127,3 +127,35 @@ fn issue15091() {
         //~^ wildcard_enum_match_arm
     }
 }
+
+// #18079: the enum is declared in this function, so the suggestion must not name the function.
+fn enum_declared_in_function() {
+    #[derive(PartialEq, Eq)]
+    enum C {
+        D = 3,
+        E = 4,
+    }
+    const F: C = C::D;
+    let _ = match C::D {
+        F => 1,
+        _ => 2,
+        //~^ wildcard_enum_match_arm
+    };
+}
+
+// #18079: a module inside the function is still part of the path. The function is not.
+fn enum_in_module_in_function() {
+    mod inner {
+        #[derive(PartialEq, Eq)]
+        pub enum C {
+            D,
+            E,
+        }
+        pub const F: C = C::D;
+    }
+    let _ = match inner::C::D {
+        inner::F => 1,
+        _ => 2,
+        //~^ wildcard_enum_match_arm
+    };
+}
